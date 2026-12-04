@@ -1,5 +1,7 @@
 from django.urls import path
 from .views import PropertyListCreateAPIView
+from rest_framework.routers import DefaultRouter
+from .views import PropertyViewSet
 
 
 urlpatterns = [
@@ -11,3 +13,8 @@ urlpatterns = [
     ),
 
 ]
+router = DefaultRouter()
+
+router.register('properties', PropertyViewSet, basename='property')
+
+urlpatterns = router.urls
