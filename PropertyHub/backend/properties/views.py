@@ -48,7 +48,7 @@ class PropertyListCreateAPIView(APIView):
 # Create your views here.
 class PropertyViewSet(viewsets.ModelViewSet):
 
-    queryset = Property.objects.all()
+    queryset = Property.objects.all().order_by('-created_at')
     serializer_class = PropertySerializer
 
     # Development testing only.
