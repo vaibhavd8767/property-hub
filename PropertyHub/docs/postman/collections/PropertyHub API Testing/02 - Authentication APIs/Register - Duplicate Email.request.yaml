@@ -1,0 +1,43 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/auth/register/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"testuser102\",\r
+
+    \    \"email\": \"testuser101@gmail.com\",\r
+
+    \    \"password\": \"Secure@12345\",\r
+
+    \    \"password2\": \"Secure@12345\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 400\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Duplicate email error returned\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(data).to.have.property(\"email\");\r
+
+      \    pm.expect(data.email[0]).to.eql(\r
+
+      \        \"Email already registered.\"\r
+
+      \    );\r
+
+      });"
+    language: text/javascript
+order: 2000

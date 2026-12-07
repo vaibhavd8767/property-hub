@@ -1,0 +1,59 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/auth/register/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"testuser101\",\r
+
+    \    \"email\": \"testuser101@gmail.com\",\r
+
+    \    \"password\": \"Secure@12345\",\r
+
+    \    \"password2\": \"Secure@12345\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "\r
+
+      pm.test(\"Status code is 201\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Username exists\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.username).to.eql(\"testuser101\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Email exists\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.email).to.eql(\"testuser101@gmail.com\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Password is not exposed\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data).to.not.have.property(\"password\");\r
+
+      \    pm.expect(data).to.not.have.property(\"password2\");\r
+
+      });\r\n"
+    language: text/javascript
+order: 1000
