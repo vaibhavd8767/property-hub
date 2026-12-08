@@ -5,8 +5,17 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 
 from rest_framework import serializers
 
+from django.contrib.auth import authenticate, get_user_model
+from rest_framework_simplejwt.tokens import RefreshToken
+
 
 class RegisterSerializer(serializers.ModelSerializer):
+
+    email = serializers.EmailField(
+        required=True,
+        allow_blank=False,
+        allow_null=False
+    )
 
     password = serializers.CharField(
         write_only=True,
@@ -43,6 +52,11 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate_email(self, value):
         value = value.strip().lower()
 
+        if not value:
+            raise serializers.ValidationError(
+                "Email is required."
+            )
+
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
                 "Email already registered."
@@ -78,3 +92,45 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
         return user
+User = get_user_model()
+
+class LoginSerializer(serializers.Serializer):
+
+    username_or_email = serializers.CharField()
+    password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False
+    )
+
+    def validate(self, attrs):
+
+        login_value = attrs.get("username_or_email").strip()
+        password = attrs.get("password")
+
+        username = login_value
+
+        if "@" in login_value:
+            user = User.objects.filter(
+                email__iexact=login_value
+            ).first()
+
+            username = user.get_username() if user else login_value
+
+        user = authenticate(
+            request=self.context.get("request"),
+            username=username,
+            password=password
+        )
+
+        if not user:
+            raise serializers.ValidationError(
+                "Invalid username/email or password."
+            )
+
+        refresh = RefreshToken.for_user(user)
+
+        return {
+            "user": user,
+            "refresh": str(refresh),
+            "access": str(refresh.access_token),
+        }

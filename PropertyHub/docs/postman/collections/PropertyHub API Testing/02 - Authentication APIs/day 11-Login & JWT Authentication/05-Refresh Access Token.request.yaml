@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/auth/token/refresh/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"refresh\": \"PASTE_YOUR_REFRESH_TOKEN\"\r
+
+    }"
+order: 2000
