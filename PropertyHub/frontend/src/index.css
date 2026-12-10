@@ -109,3 +109,133 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* =================================
+   PROPERTYHUB AUTHENTICATION STYLES
+================================= */
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  color: #222;
+}
+
+/* Login Page */
+
+.login-container {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 35px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+  text-align: left;
+}
+
+.login-card h1 {
+  color: #2563eb;
+  text-align: center;
+  font-size: 32px;
+  margin: 0 0 25px;
+  letter-spacing: normal;
+}
+
+.login-card h2 {
+  margin-bottom: 10px;
+}
+
+.login-card p {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.login-card label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 18px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.login-card button,
+.dashboard button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-card button:hover,
+.dashboard button:hover {
+  background: #1d4ed8;
+}
+
+.login-card .error-message {
+  color: #dc2626;
+  margin-bottom: 15px;
+}
+
+.login-card a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+/* Dashboard */
+
+.dashboard {
+  width: calc(100% - 40px);
+  max-width: 800px;
+  margin: 80px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.dashboard h1,
+.dashboard h2,
+.dashboard p {
+  margin-bottom: 20px;
+}
+
+.dashboard button {
+  max-width: 150px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+  .login-card {
+    padding: 25px;
+  }
+
+  .dashboard {
+    margin: 30px auto;
+    padding: 20px;
+  }
+}
