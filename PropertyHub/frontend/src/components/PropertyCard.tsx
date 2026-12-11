@@ -1,70 +1,92 @@
+
 import type { Property } from "../types/property";
 
 interface Props {
-    property: Property;
+  property: Property;
 }
 
 function PropertyCard({ property }: Props) {
+  const formattedPrice = Number(property.price).toLocaleString("en-IN");
 
-    return (
+  return (
+    <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
 
-        <div className="bg-white rounded-xl shadow-md p-5 border hover:shadow-xl transition">
+      {/* Property header */}
+      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-blue-700">
+          {property.property_type}
+        </span>
 
-            <div className="flex justify-between items-center mb-3">
+        <span
+          className={`text-xs font-bold ${
+            property.is_available
+              ? "text-green-600"
+              : "text-red-600"
+          }`}
+        >
+          ● {property.is_available ? "Available" : "Not Available"}
+        </span>
+      </div>
 
-                <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
-                    {property.property_type}
-                </span>
+      {/* Property information */}
+      <div className="p-5">
+        <h2 className="mb-2 text-xl font-bold text-slate-900 transition group-hover:text-blue-700">
+          {property.title}
+        </h2>
 
-                <span className={
-                    property.is_available
-                        ? "text-green-600 text-sm"
-                        : "text-red-600 text-sm"
-                }>
-                    {property.is_available ? "Available" : "Not Available"}
-                </span>
+        <p className="mb-5 line-clamp-3 min-h-16 text-sm leading-6 text-slate-500">
+          {property.description || "No description available."}
+        </p>
 
-            </div>
+        <div className="mb-5 space-y-2 text-sm text-slate-600">
+          <p>
+            <span className="font-semibold text-slate-800">Location:</span>{" "}
+            {property.city}
+          </p>
 
-            <h2 className="text-xl font-bold mb-2">
-                {property.title}
-            </h2>
-
-            <p className="text-gray-600 mb-3">
-                {property.description}
-            </p>
-
-            <p className="text-gray-500">
-                <strong>City:</strong> {property.city}
-            </p>
-
-            <p className="text-gray-500">
-                <strong>Address:</strong> {property.address}
-            </p>
-
-            <p className="text-gray-500">
-                <strong>Bedrooms:</strong> {property.bedrooms}
-            </p>
-
-            <p className="text-gray-500">
-                <strong>Bathrooms:</strong> {property.bathrooms}
-            </p>
-
-            <p className="text-gray-500">
-                <strong>Area:</strong> {property.area_sqft} Sq.ft
-            </p>
-
-            <div className="mt-4 border-t pt-3">
-
-                <h3 className="text-2xl font-bold text-blue-700">
-                    ₹{Number(property.price).toLocaleString("en-IN")}
-                </h3>
-
-            </div>
-
+          <p>
+            <span className="font-semibold text-slate-800">Address:</span>{" "}
+            {property.address}
+          </p>
         </div>
 
-    );
+        {/* Property features */}
+        <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center">
+          <div>
+            <p className="text-lg font-bold text-slate-800">
+              {property.bedrooms}
+            </p>
+            <p className="text-xs text-slate-500">Bedrooms</p>
+          </div>
+
+          <div>
+            <p className="text-lg font-bold text-slate-800">
+              {property.bathrooms}
+            </p>
+            <p className="text-xs text-slate-500">Bathrooms</p>
+          </div>
+
+          <div>
+            <p className="text-lg font-bold text-slate-800">
+              {property.area_sqft}
+            </p>
+            <p className="text-xs text-slate-500">Sq.ft</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Property price */}
+      <div className="border-t border-slate-100 px-5 py-4">
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+          Property Price
+        </p>
+
+        <p className="mt-1 text-2xl font-extrabold text-blue-700">
+          ₹{formattedPrice}
+        </p>
+      </div>
+    </article>
+  );
 }
 
 export default PropertyCard;

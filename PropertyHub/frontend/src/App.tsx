@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -11,6 +10,7 @@ import { AuthProvider } from "./context/AuthContext";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import Properties from "./pages/Properties";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -19,15 +19,24 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          {/* Public Routes */}
           <Route path="/login" element={<Login />} />
-
           <Route path="/register" element={<Register />} />
+          <Route path="/properties" element={<Properties />} />
 
+          {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route
+              path="/dashboard"
+              element={<Dashboard />}
+            />
           </Route>
 
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          {/* Default Route */}
+          <Route
+            path="*"
+            element={<Navigate to="/login" replace />}
+          />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

@@ -12,10 +12,16 @@ const api = axios.create({
 });
 
 // Automatically attach JWT access token
+
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("access_token");
+    // Check whether localStorage is available
+    const token =
+      typeof globalThis.localStorage !== "undefined"
+        ? globalThis.localStorage.getItem("access_token")
+        : null;
 
+    // Attach JWT token only when available
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -25,11 +31,41 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-export const getProperties = async (): Promise<Property[]> => {
-  const response = await api.get("/properties/");
-  const data = response.data;
 
-  return Array.isArray(data) ? data : data.results;
+
+export const getProperties = async (): Promise<Property[]> => {
+
+  try {
+
+    // Call the actual properties list endpoint
+    const response = await api.get("/properties/properties/");
+
+    // Get response data
+    const data = response.data;
+
+    // Display API response in browser console
+    console.log("Properties API Response:", data);
+
+    // Check normal array response
+    if (Array.isArray(data)) {
+      return data;
+    }
+
+    // Check paginated response
+    if (Array.isArray(data?.results)) {
+      return data.results;
+    }
+
+    // Handle unexpected response
+    throw new Error("Invalid properties API response.");
+
+  } catch (error) {
+
+    console.error("Get Properties Error:", error);
+
+    throw error;
+
+  }
 };
 
 export default api;

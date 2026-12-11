@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach } from "vitest";
 
+import { describe, it, expect, afterEach } from "vitest";
 import MockAdapter from "axios-mock-adapter";
 
 import api, { getProperties } from "./api";
@@ -7,48 +7,40 @@ import api, { getProperties } from "./api";
 const mock = new MockAdapter(api);
 
 describe("Property API Tests", () => {
+  afterEach(() => {
+    mock.reset();
+  });
 
-    afterEach(() => {
-        mock.reset();
-    });
+  it("should fetch all properties", async () => {
+    const sample = [
+      {
+        id: 2,
+        title: "2 BHK Flat",
+        city: "Pune",
+        property_type: "FLAT",
+      },
+    ];
 
-    it("should fetch all properties", async () => {
+    // Match the actual frontend API request URL
+    mock.onGet("/properties/properties/").reply(200, sample);
 
-        const sample = [
-            {
-                id: 2,
-                title: "2 BHK Flat",
-                city: "Pune",
-                property_type: "FLAT"
-            }
-        ];
+    const result = await getProperties();
 
-        mock.onGet("/properties/").reply(200, sample);
+    expect(result).toHaveLength(1);
+    expect(result[0].title).toBe("2 BHK Flat");
+  });
 
-        const result = await getProperties();
+  it("should handle empty property list", async () => {
+    mock.onGet("/properties/properties/").reply(200, []);
 
-        expect(result).toHaveLength(1);
+    const result = await getProperties();
 
-        expect(result[0].title).toBe("2 BHK Flat");
+    expect(result).toHaveLength(0);
+  });
 
-    });
+  it("should handle server error", async () => {
+    mock.onGet("/properties/properties/").reply(500);
 
-    it("should handle empty property list", async () => {
-
-        mock.onGet("/properties/").reply(200, []);
-
-        const result = await getProperties();
-
-        expect(result).toHaveLength(0);
-
-    });
-
-    it("should handle server error", async () => {
-
-        mock.onGet("/properties/").reply(500);
-
-        await expect(getProperties()).rejects.toThrow();
-
-    });
-
+    await expect(getProperties()).rejects.toThrow();
+  });
 });
