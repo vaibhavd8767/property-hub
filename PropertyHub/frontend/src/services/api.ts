@@ -68,4 +68,13 @@ export const getProperties = async (): Promise<Property[]> => {
   }
 };
 
+export const getPropertyById = async (
+  id: number
+): Promise<Property> => {
+  const response = await api.get<Property>(
+    `/properties/properties/${id}/`
+  );
+
+  return response.data;
+};
 export default api;

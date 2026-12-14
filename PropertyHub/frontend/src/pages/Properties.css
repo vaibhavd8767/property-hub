@@ -1,103 +1,49 @@
 
 /* =====================================
    PROPERTYHUB - PROPERTY LISTING PAGE
+   DAY 14 - FILTERS AND SORTING
 ===================================== */
+
+/* Main Page */
 
 .properties-page {
   min-height: 100vh;
   background: #f5f7fb;
-  padding: 40px 6%;
+  padding-bottom: 50px;
 }
 
-/* Header */
+/* Page Header */
 
-.properties-header {
-  text-align: center;
-  padding: 50px 20px;
-  background: linear-gradient(135deg, #172554, #2563eb);
+.properties-heading {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(30, 64, 175, 0.12);
+}
+
+.properties-heading h1 {
   color: white;
-  border-radius: 16px;
-  margin-bottom: 30px;
+  letter-spacing: -0.5px;
 }
 
-.properties-header h1 {
-  color: white;
-  font-size: 36px;
-  font-weight: 700;
-  margin: 0 0 12px;
-  letter-spacing: normal;
+.properties-heading p {
+  line-height: 1.7;
 }
 
-.properties-header p {
-  color: #dbeafe;
-  font-size: 16px;
-  margin: 0;
-}
+/* Results Section */
 
-/* Search and Filter */
-
-.properties-filters {
-  display: flex;
-  gap: 15px;
-  margin-bottom: 35px;
-}
-
-.properties-filters input,
-.properties-filters select {
-  padding: 14px 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: white;
-  color: #1e293b;
-  font-size: 15px;
-  outline: none;
-}
-
-.properties-filters input {
-  flex: 1;
-  min-width: 0;
-}
-
-.properties-filters select {
-  min-width: 190px;
-  cursor: pointer;
-}
-
-.properties-filters input:focus,
-.properties-filters select:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-/* Property Section */
-
-.properties-container {
+.properties-results {
   margin-top: 30px;
-}
-
-.properties-title {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 25px;
 }
 
-.properties-title h2 {
+.properties-results h2 {
   color: #172554;
-  font-size: 25px;
-  font-weight: 700;
-  margin: 0;
-}
-
-.properties-title span {
-  color: #64748b;
-  font-size: 14px;
 }
 
 /* Property Grid */
 
-.property-grid {
+.properties-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 25px;
@@ -111,7 +57,7 @@
   border-radius: 14px;
   padding: 22px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .property-card:hover {
@@ -196,66 +142,60 @@
   margin-top: 18px;
 }
 
-/* Loading and Error */
+/* Loading */
 
-.status-message {
+.properties-status {
   text-align: center;
-  padding: 40px;
   color: #64748b;
-  font-size: 17px;
 }
 
-.error-message {
-  text-align: center;
-  padding: 30px;
-  color: #dc2626;
+/* Empty State */
+
+.properties-empty {
+  animation: fadeIn 0.3s ease-in-out;
 }
 
-.error-message button {
-  margin-top: 15px;
-  padding: 10px 20px;
-  background: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  cursor: pointer;
+/* Animation */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Responsive Design */
 
 @media (max-width: 900px) {
-  .property-grid {
+  .properties-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 600px) {
   .properties-page {
-    padding: 20px 15px;
+    padding-bottom: 30px;
   }
 
-  .properties-header {
-    padding: 35px 15px;
+  .properties-heading {
+    border-radius: 14px;
   }
 
-  .properties-header h1 {
-    font-size: 26px;
-  }
-
-  .properties-filters {
+  .properties-results {
+    align-items: flex-start;
     flex-direction: column;
   }
 
-  .properties-filters select {
-    width: 100%;
-  }
-
-  .property-grid {
+  .properties-grid {
     grid-template-columns: 1fr;
   }
 
-  .properties-title {
-    align-items: flex-start;
-    flex-direction: column;
+  .property-card {
+    padding: 18px;
   }
 }

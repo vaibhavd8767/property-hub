@@ -1,4 +1,5 @@
 
+import { Link } from "react-router-dom";
 import type { Property } from "../types/property";
 
 interface Props {
@@ -84,7 +85,16 @@ function PropertyCard({ property }: Props) {
         <p className="mt-1 text-2xl font-extrabold text-blue-700">
           ₹{formattedPrice}
         </p>
+
+        {/* View Details Navigation */}
+        <Link
+          to={`/properties/${property.id}`}
+          className="mt-4 block w-full rounded-xl bg-blue-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
+        >
+          View Details →
+        </Link>
       </div>
+
     </article>
   );
 }
