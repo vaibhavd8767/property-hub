@@ -1,0 +1,30 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/properties/properties/
+method: POST
+body:
+  type: json
+  content: "{ \"id\":1,\r
+
+    \  \"title\": \"2 BHK Modern Flat\",\r
+
+    \  \"description\": \"Beautiful flat with parking and balcony.\",\r
+
+    \  \"property_type\": \"FLAT\",\r
+
+    \  \"city\": \"nashik\",\r
+
+    \  \"address\": \"panchvati, nashk\",\r
+
+    \  \"price\": \"7500000\",\r
+
+    \  \"bedrooms\": 2,\r
+
+    \  \"bathrooms\": 2,\r
+
+    \  \"area_sqft\": 1100,\r
+
+    \  \"is_available\": true\r
+
+    }"
+order: 2000

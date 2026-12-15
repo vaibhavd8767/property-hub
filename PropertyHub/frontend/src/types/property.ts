@@ -8,7 +8,11 @@ export interface Property {
   price: string | number;
   bedrooms: number;
   bathrooms: number;
-  area_sqft: number;
+  area_sqft: number| null ;
   is_available: boolean;
   created_at: string;
 }
+export type PropertyInput = Omit<
+  Property,
+  "id" | "created_at"
+>;

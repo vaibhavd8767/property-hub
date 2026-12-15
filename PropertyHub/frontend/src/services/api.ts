@@ -1,5 +1,6 @@
+
 import axios from "axios";
-import type { Property } from "../types/property";
+import type { Property, PropertyInput } from "../types/property";
 
 const api = axios.create({
   baseURL:
@@ -11,70 +12,69 @@ const api = axios.create({
   },
 });
 
-// Automatically attach JWT access token
+// Attach access token to requests when available
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("access_token");
 
-api.interceptors.request.use(
-  (config) => {
-    // Check whether localStorage is available
-    const token =
-      typeof globalThis.localStorage !== "undefined"
-        ? globalThis.localStorage.getItem("access_token")
-        : null;
-
-    // Attach JWT token only when available
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-
-
-export const getProperties = async (): Promise<Property[]> => {
-
-  try {
-
-    // Call the actual properties list endpoint
-    const response = await api.get("/properties/properties/");
-
-    // Get response data
-    const data = response.data;
-
-    // Display API response in browser console
-    console.log("Properties API Response:", data);
-
-    // Check normal array response
-    if (Array.isArray(data)) {
-      return data;
-    }
-
-    // Check paginated response
-    if (Array.isArray(data?.results)) {
-      return data.results;
-    }
-
-    // Handle unexpected response
-    throw new Error("Invalid properties API response.");
-
-  } catch (error) {
-
-    console.error("Get Properties Error:", error);
-
-    throw error;
-
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
+
+  return config;
+});
+
+// GET: All properties
+export const getProperties = async (): Promise<Property[]> => {
+  const response = await api.get("/properties/properties/");
+
+  if (Array.isArray(response.data)) {
+    return response.data;
+  }
+
+  return response.data.results ?? [];
 };
 
+// GET: Single property
 export const getPropertyById = async (
   id: number
 ): Promise<Property> => {
-  const response = await api.get<Property>(
+  const response = await api.get(
     `/properties/properties/${id}/`
   );
 
   return response.data;
 };
+
+// POST: Create property
+export const createProperty = async (
+  data: PropertyInput
+): Promise<Property> => {
+  const response = await api.post(
+    "/properties/properties/",
+    data
+  );
+
+  return response.data;
+};
+
+// PATCH: Update property
+export const updateProperty = async (
+  id: number,
+  data: Partial<PropertyInput>
+): Promise<Property> => {
+  const response = await api.patch(
+    `/properties/properties/${id}/`,
+    data
+  );
+
+  return response.data;
+};
+
+// DELETE: Delete property
+export const deleteProperty = async (
+  id: number
+): Promise<void> => {
+  await api.delete(`/properties/properties/${id}/`);
+};
+
 export default api;

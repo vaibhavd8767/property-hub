@@ -1,3 +1,4 @@
+
 from rest_framework import serializers
 from .models import Property
 
@@ -6,18 +7,19 @@ class PropertySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Property
-        fields = '__all__'
+        fields = "__all__"
+        read_only_fields = ["id", "created_at"]
 
-    def validate_title(self, value):
-
-        if not value.strip():
+    def validate_price(self, value):
+        if value <= 0:
             raise serializers.ValidationError(
-                "Property title cannot be empty."
+                "Price must be greater than zero."
             )
+        return value
 
-        if len(value.strip()) < 3:
+    def validate_area_sqft(self, value):
+        if value is not None and value <= 0:
             raise serializers.ValidationError(
-                "Property title must contain at least 3 characters."
+                "Area must be greater than zero."
             )
-
-        return value.strip()
+        return value

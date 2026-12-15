@@ -1,14 +1,23 @@
 
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+
 import "./Properties.css";
+
 import PropertyCard from "../components/PropertyCard";
+
 import PropertyFilters, {
   type FilterValues,
 } from "../components/PropertyFilters";
 
-import { getProperties } from "../services/api";
+import {
+  getProperties,
+  deleteProperty,
+} from "../services/api";
+
 import type { Property } from "../types/property";
 
+// Initial filter values
 const initialFilters: FilterValues = {
   search: "",
   propertyType: "",
@@ -19,11 +28,19 @@ const initialFilters: FilterValues = {
 };
 
 function Properties() {
+  // States
   const [properties, setProperties] = useState<Property[]>([]);
-  const [filters, setFilters] = useState<FilterValues>(initialFilters);
+
+  const [filters, setFilters] =
+    useState<FilterValues>(initialFilters);
 
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
+
+  const [deletingId, setDeletingId] = useState<number | null>(
+    null
+  );
 
   // Fetch properties from Django API
   const fetchProperties = async () => {
@@ -34,6 +51,7 @@ function Properties() {
       const data = await getProperties();
 
       setProperties(Array.isArray(data) ? data : []);
+
     } catch (err) {
       console.error("Property loading error:", err);
 
@@ -42,11 +60,13 @@ function Properties() {
           ? err.message
           : "Unable to load properties. Please try again."
       );
+
     } finally {
       setLoading(false);
     }
   };
 
+  // Load properties when component mounts
   useEffect(() => {
     fetchProperties();
   }, []);
@@ -57,7 +77,9 @@ function Properties() {
       new Set(
         properties
           .map((property) => property.city?.trim())
-          .filter((city): city is string => Boolean(city))
+          .filter(
+            (city): city is string => Boolean(city)
+          )
       )
     ).sort((a, b) => a.localeCompare(b));
   }, [properties]);
@@ -78,6 +100,38 @@ function Properties() {
     setFilters({ ...initialFilters });
   };
 
+  // Delete property
+  const handleDelete = async (id: number) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this property?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(id);
+
+      await deleteProperty(id);
+
+      // Remove deleted property from UI
+      setProperties((previous) =>
+        previous.filter((property) => property.id !== id)
+      );
+
+      alert("Property deleted successfully!");
+
+    } catch (err) {
+      console.error("Delete property error:", err);
+
+      alert(
+        "Unable to delete property. Please try again."
+      );
+
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   // Filter and sort properties
   const filteredProperties = useMemo(() => {
     let result = [...properties];
@@ -95,7 +149,9 @@ function Properties() {
         ];
 
         return searchableFields.some((field) =>
-          String(field ?? "").toLowerCase().includes(searchText)
+          String(field ?? "")
+            .toLowerCase()
+            .includes(searchText)
         );
       });
     }
@@ -112,7 +168,8 @@ function Properties() {
     if (filters.city) {
       result = result.filter(
         (property) =>
-          property.city?.toLowerCase() === filters.city.toLowerCase()
+          property.city?.toLowerCase() ===
+          filters.city.toLowerCase()
       );
     }
 
@@ -159,6 +216,7 @@ function Properties() {
     }
 
     return result;
+
   }, [properties, filters]);
 
   return (
@@ -196,16 +254,25 @@ function Properties() {
 
         </section>
 
-        {/* Results Heading */}
-        <section className="properties-results mb-6 flex flex-wrap items-center justify-between gap-3">
+        {/* Results Heading and Add Property Button */}
+        <section className="properties-results mb-6 flex flex-wrap items-center justify-between gap-4">
 
-          <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-            Available Properties
-          </h2>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+              Available Properties
+            </h2>
 
-          <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
-            {filteredProperties.length} Properties Found
-          </span>
+            <p className="mt-1 text-sm text-slate-500">
+              {filteredProperties.length} Properties Found
+            </p>
+          </div>
+
+          <Link
+            to="/properties/new"
+            className="rounded-lg bg-green-600 px-5 py-3 font-semibold text-white shadow transition hover:bg-green-700"
+          >
+            + Add Property
+          </Link>
 
         </section>
 
@@ -246,49 +313,83 @@ function Properties() {
         )}
 
         {/* Property Grid */}
-        {!loading && !error && filteredProperties.length > 0 && (
+        {!loading &&
+          !error &&
+          filteredProperties.length > 0 && (
 
-          <div className="properties-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="properties-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-            {filteredProperties.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-              />
-            ))}
+              {filteredProperties.map((property) => (
 
-          </div>
+                <div
+                  key={property.id}
+                  className="space-y-3"
+                >
 
-        )}
+                  {/* Existing Property Card */}
+                  <PropertyCard property={property} />
 
-        {/* No Properties Found */}
-        {!loading && !error && filteredProperties.length === 0 && (
+                  {/* Edit and Delete Buttons */}
+                  <div className="flex gap-3">
 
-          <div className="properties-empty rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center shadow-sm">
+                    <Link
+                      to={`/properties/${property.id}/edit`}
+                      className="flex-1 rounded-lg bg-blue-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
+                    >
+                      Edit Property
+                    </Link>
 
-            <div className="mb-4 text-5xl">
-              🏠
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(property.id)}
+                      disabled={deletingId === property.id}
+                      className="flex-1 rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {deletingId === property.id
+                        ? "Deleting..."
+                        : "Delete"}
+                    </button>
+
+                  </div>
+
+                </div>
+
+              ))}
+
             </div>
 
-            <h3 className="text-xl font-bold text-slate-800">
-              No Properties Found
-            </h3>
+          )}
 
-            <p className="mt-2 text-slate-500">
-              We couldn't find properties matching your requirements.
-            </p>
+        {/* No Properties Found */}
+        {!loading &&
+          !error &&
+          filteredProperties.length === 0 && (
 
-            <button
-              type="button"
-              onClick={handleClearFilters}
-              className="mt-5 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
-            >
-              Clear All Filters
-            </button>
+            <div className="properties-empty rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center shadow-sm">
 
-          </div>
+              <div className="mb-4 text-5xl">
+                🏠
+              </div>
 
-        )}
+              <h3 className="text-xl font-bold text-slate-800">
+                No Properties Found
+              </h3>
+
+              <p className="mt-2 text-slate-500">
+                We couldn't find properties matching your requirements.
+              </p>
+
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="mt-5 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+              >
+                Clear All Filters
+              </button>
+
+            </div>
+
+          )}
 
       </div>
 

@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -7,12 +8,16 @@ import {
 
 import { AuthProvider } from "./context/AuthContext";
 
+// Pages
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Properties from "./pages/Properties";
 import PropertyDetails from "./pages/PropertyDetails";
+import AddProperty from "./pages/AddProperty";
+import EditProperty from "./pages/EditProperty";
 
+// Components
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -20,6 +25,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+
           {/* Default Route */}
           <Route
             path="/"
@@ -29,7 +35,13 @@ function App() {
           {/* Public Routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/properties" element={<Properties />} />
+
+          {/* Public Property Routes */}
+          <Route
+            path="/properties"
+            element={<Properties />}
+          />
+
           <Route
             path="/properties/:id"
             element={<PropertyDetails />}
@@ -37,10 +49,24 @@ function App() {
 
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
+
             <Route
               path="/dashboard"
               element={<Dashboard />}
             />
+
+            {/* Add Property */}
+            <Route
+              path="/properties/new"
+              element={<AddProperty />}
+            />
+
+            {/* Edit Property */}
+            <Route
+              path="/properties/:id/edit"
+              element={<EditProperty />}
+            />
+
           </Route>
 
           {/* Fallback Route */}
@@ -48,6 +74,7 @@ function App() {
             path="*"
             element={<Navigate to="/properties" replace />}
           />
+
         </Routes>
       </AuthProvider>
     </BrowserRouter>
