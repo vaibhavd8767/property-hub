@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { PropertyInput } from "../types/property";
@@ -48,7 +49,9 @@ const PropertyForm = ({
         name === "bathrooms" ||
         name === "area_sqft"
           ? value === ""
-            ? name === "area_sqft" ? null : ""
+            ? name === "area_sqft"
+              ? null
+              : ""
             : Number(value)
           : value,
     }));
@@ -70,25 +73,59 @@ const PropertyForm = ({
       return;
     }
 
-    if (Number(form.price) <= 0) {
+    if (
+      form.price === "" ||
+      !Number.isFinite(Number(form.price)) ||
+      Number(form.price) <= 0
+    ) {
       setError("Enter a valid property price.");
       return;
     }
 
     if (
       form.area_sqft !== null &&
-      form.area_sqft <= 0
+      (
+        !Number.isFinite(Number(form.area_sqft)) ||
+        Number(form.area_sqft) <= 0
+      )
     ) {
       setError("Enter a valid property area.");
+      return;
+    }
+
+    if (
+      Number(form.bedrooms) < 0 ||
+      !Number.isInteger(Number(form.bedrooms))
+    ) {
+      setError("Enter a valid number of bedrooms.");
+      return;
+    }
+
+    if (
+      Number(form.bathrooms) < 0 ||
+      !Number.isInteger(Number(form.bathrooms))
+    ) {
+      setError("Enter a valid number of bathrooms.");
       return;
     }
 
     setLoading(true);
 
     try {
-      await onSubmit(form);
+      await onSubmit({
+        ...form,
+        price: Number(form.price),
+        bedrooms: Number(form.bedrooms),
+        bathrooms: Number(form.bathrooms),
+        area_sqft:
+          form.area_sqft === null
+            ? null
+            : Number(form.area_sqft),
+      });
     } catch {
-      setError("Unable to save property. Please try again.");
+      setError(
+        "Unable to save property. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -114,6 +151,7 @@ const PropertyForm = ({
         </label>
 
         <input
+          type="text"
           name="title"
           value={form.title}
           onChange={handleChange}
@@ -153,6 +191,7 @@ const PropertyForm = ({
           onChange={handleChange}
           className={inputClass}
           rows={4}
+          placeholder="Describe your property"
           required
         />
       </div>
@@ -164,10 +203,12 @@ const PropertyForm = ({
           </label>
 
           <input
+            type="text"
             name="city"
             value={form.city}
             onChange={handleChange}
             className={inputClass}
+            placeholder="Enter city"
             required
           />
         </div>
@@ -178,10 +219,12 @@ const PropertyForm = ({
           </label>
 
           <input
+            type="text"
             name="address"
             value={form.address}
             onChange={handleChange}
             className={inputClass}
+            placeholder="Enter full address"
             required
           />
         </div>
@@ -200,6 +243,7 @@ const PropertyForm = ({
             value={form.price}
             onChange={handleChange}
             className={inputClass}
+            placeholder="Enter property price"
             required
           />
         </div>
@@ -216,6 +260,7 @@ const PropertyForm = ({
             value={form.area_sqft ?? ""}
             onChange={handleChange}
             className={inputClass}
+            placeholder="Enter area"
           />
         </div>
       </div>
@@ -230,6 +275,7 @@ const PropertyForm = ({
             type="number"
             name="bedrooms"
             min="0"
+            step="1"
             value={form.bedrooms}
             onChange={handleChange}
             className={inputClass}
@@ -245,6 +291,7 @@ const PropertyForm = ({
             type="number"
             name="bathrooms"
             min="0"
+            step="1"
             value={form.bathrooms}
             onChange={handleChange}
             className={inputClass}
@@ -270,7 +317,7 @@ const PropertyForm = ({
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+        className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition"
       >
         {loading ? "Saving..." : submitText}
       </button>

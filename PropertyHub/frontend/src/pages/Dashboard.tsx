@@ -1,4 +1,5 @@
-import { useAuth } from "../context/AuthContext";
+
+import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
@@ -12,12 +13,9 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard">
-
       <h1>PropertyHub Dashboard</h1>
 
-      <h2>
-        Welcome, {user?.username}!
-      </h2>
+      <h2>Welcome, {user?.username}!</h2>
 
       <p>Email: {user?.email}</p>
 
@@ -26,7 +24,6 @@ const Dashboard = () => {
       <button onClick={handleLogout}>
         Logout
       </button>
-
     </div>
   );
 };

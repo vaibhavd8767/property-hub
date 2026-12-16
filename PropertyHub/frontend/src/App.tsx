@@ -6,7 +6,7 @@ import {
   Navigate,
 } from "react-router-dom";
 
-import { AuthProvider } from "./context/AuthContext";
+import AuthProvider from "./context/AuthProvider";
 
 // Pages
 import Login from "./pages/Login";
@@ -19,7 +19,6 @@ import EditProperty from "./pages/EditProperty";
 
 // Components
 import ProtectedRoute from "./components/ProtectedRoute";
-
 function App() {
   return (
     <BrowserRouter>

@@ -67,9 +67,43 @@ function Properties() {
   };
 
   // Load properties when component mounts
-  useEffect(() => {
-    fetchProperties();
-  }, []);
+  
+// Load properties when component mounts
+useEffect(() => {
+  let isMounted = true;
+
+  const loadInitialProperties = async () => {
+    try {
+      const data = await getProperties();
+
+      if (isMounted) {
+        setProperties(
+          Array.isArray(data) ? data : []
+        );
+      }
+    } catch (err) {
+      console.error("Property loading error:", err);
+
+      if (isMounted) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load properties. Please try again."
+        );
+      }
+    } finally {
+      if (isMounted) {
+        setLoading(false);
+      }
+    }
+  };
+
+  void loadInitialProperties();
+
+  return () => {
+    isMounted = false;
+  };
+}, []);
 
   // Get unique cities
   const cities = useMemo(() => {

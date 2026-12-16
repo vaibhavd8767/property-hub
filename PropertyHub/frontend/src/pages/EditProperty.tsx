@@ -29,9 +29,13 @@ const EditProperty = () => {
 
         const data = await getPropertyById(Number(id));
 
-        const { id: propertyId, created_at, ...formData } = data;
+        const {
+  id: _propertyId,
+  created_at: _createdAt,
+  ...formData
+} = data;
 
-        setProperty(formData);
+setProperty(formData);
       } catch {
         setError("Property not found or unable to load.");
       } finally {

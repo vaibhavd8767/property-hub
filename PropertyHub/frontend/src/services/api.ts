@@ -1,7 +1,9 @@
 
 import axios from "axios";
-import type { Property, PropertyInput } from "../types/property";
-
+import type {
+  Property,
+  PropertyInput,
+} from "../types/property";
 const api = axios.create({
   baseURL:
     import.meta.env.VITE_API_BASE_URL ||
@@ -13,15 +15,25 @@ const api = axios.create({
 });
 
 // Attach access token to requests when available
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("access_token");
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+api.interceptors.request.use(
+  (config) => {
+    let token: string | null = null;
 
-  return config;
-});
+    // Access localStorage only in browser
+    if (typeof window !== "undefined") {
+      token = window.localStorage?.getItem("access_token") ?? null;
+    }
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 
 // GET: All properties
 export const getProperties = async (): Promise<Property[]> => {
