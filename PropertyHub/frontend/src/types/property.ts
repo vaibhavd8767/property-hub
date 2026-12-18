@@ -21,6 +21,8 @@ export interface Property {
 
   is_available: boolean;
   created_at: string;
+
+  owner_id?: number | null;
 }
 
 // Form input type

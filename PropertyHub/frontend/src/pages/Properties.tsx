@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import "./Properties.css";
@@ -17,6 +17,8 @@ import {
 
 import type { Property } from "../types/property";
 
+import { useAuth } from "../hooks/useAuth";
+
 // Initial filter values
 const initialFilters: FilterValues = {
   search: "",
@@ -28,6 +30,9 @@ const initialFilters: FilterValues = {
 };
 
 function Properties() {
+  // Logged-in user
+  const { user } = useAuth();
+
   // States
   const [properties, setProperties] = useState<Property[]>([]);
 
@@ -38,12 +43,10 @@ function Properties() {
 
   const [error, setError] = useState("");
 
-  const [deletingId, setDeletingId] = useState<number | null>(
-    null
-  );
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   // Fetch properties from Django API
-  const fetchProperties = async () => {
+  const fetchProperties = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -64,46 +67,21 @@ function Properties() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   // Load properties when component mounts
-  
-// Load properties when component mounts
-useEffect(() => {
-  let isMounted = true;
+  useEffect(() => {
+    void fetchProperties();
+  }, [fetchProperties]);
 
-  const loadInitialProperties = async () => {
-    try {
-      const data = await getProperties();
-
-      if (isMounted) {
-        setProperties(
-          Array.isArray(data) ? data : []
-        );
-      }
-    } catch (err) {
-      console.error("Property loading error:", err);
-
-      if (isMounted) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load properties. Please try again."
-        );
-      }
-    } finally {
-      if (isMounted) {
-        setLoading(false);
-      }
+  // Check whether logged-in user owns the property
+  const isPropertyOwner = (property: Property): boolean => {
+    if (!user || property.owner_id == null) {
+      return false;
     }
-  };
 
-  void loadInitialProperties();
-
-  return () => {
-    isMounted = false;
+    return Number(property.owner_id) === Number(user.id);
   };
-}, []);
 
   // Get unique cities
   const cities = useMemo(() => {
@@ -147,7 +125,6 @@ useEffect(() => {
 
       await deleteProperty(id);
 
-      // Remove deleted property from UI
       setProperties((previous) =>
         previous.filter((property) => property.id !== id)
       );
@@ -337,7 +314,7 @@ useEffect(() => {
 
             <button
               type="button"
-              onClick={fetchProperties}
+              onClick={() => void fetchProperties()}
               className="mt-5 rounded-lg bg-red-600 px-5 py-3 font-semibold text-white transition hover:bg-red-700"
             >
               Try Again
@@ -360,38 +337,38 @@ useEffect(() => {
                   className="space-y-3"
                 >
 
-                  {/* Existing Property Card */}
                   <PropertyCard property={property} />
 
-                  {/* Edit and Delete Buttons */}
-                  <div className="flex gap-3">
+                  {/* Owner-only Edit and Delete Buttons */}
+                  {isPropertyOwner(property) && (
+                    <div className="flex gap-3">
 
-                    <Link
-                      to={`/properties/${property.id}/edit`}
-                      className="flex-1 rounded-lg bg-blue-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
-                    >
-                      Edit Property
-                    </Link>
+                      <Link
+                        to={`/properties/${property.id}/edit`}
+                        className="flex-1 rounded-lg bg-blue-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
+                      >
+                        Edit Property
+                      </Link>
 
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(property.id)}
-                      disabled={deletingId === property.id}
-                      className="flex-1 rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {deletingId === property.id
-                        ? "Deleting..."
-                        : "Delete"}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(property.id)}
+                        disabled={deletingId === property.id}
+                        className="flex-1 rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {deletingId === property.id
+                          ? "Deleting..."
+                          : "Delete"}
+                      </button>
 
-                  </div>
+                    </div>
+                  )}
 
                 </div>
 
               ))}
 
             </div>
-
           )}
 
         {/* No Properties Found */}
@@ -422,7 +399,6 @@ useEffect(() => {
               </button>
 
             </div>
-
           )}
 
       </div>

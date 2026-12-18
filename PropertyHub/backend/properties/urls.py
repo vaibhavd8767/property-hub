@@ -1,20 +1,19 @@
-from django.urls import path
-from .views import PropertyListCreateAPIView
+# Import Django REST Framework router.
 from rest_framework.routers import DefaultRouter
+
+# Import PropertyViewSet from the properties app.
 from .views import PropertyViewSet
 
 
-urlpatterns = [
-
-    path(
-        '',
-        PropertyListCreateAPIView.as_view(),
-        name='property-list-create'
-    ),
-
-]
+# Create router.
 router = DefaultRouter()
 
-router.register('properties', PropertyViewSet, basename='property')
+# Register PropertyViewSet.
+router.register(
+    "properties",
+    PropertyViewSet,
+    basename="property"
+)
 
+# Generate API URL patterns.
 urlpatterns = router.urls

@@ -1,19 +1,24 @@
-from django.shortcuts import render
+from rest_framework import status, viewsets
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
-from rest_framework import viewsets
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import (
+    IsAuthenticatedOrReadOnly,
+)
+
 from .models import Property
 from .serializers import PropertySerializer
+from .permissions import IsOwnerOrAdminOrReadOnly
 
 
 class PropertyListCreateAPIView(APIView):
 
-    # GET - Display all properties
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
     def get(self, request):
 
-        properties = Property.objects.all()
+        properties = Property.objects.select_related(
+            "owner"
+        ).all()
 
         serializer = PropertySerializer(
             properties,
@@ -25,7 +30,6 @@ class PropertyListCreateAPIView(APIView):
             status=status.HTTP_200_OK
         )
 
-    # POST - Add new property
     def post(self, request):
 
         serializer = PropertySerializer(
@@ -34,7 +38,7 @@ class PropertyListCreateAPIView(APIView):
 
         if serializer.is_valid():
 
-            serializer.save()
+            serializer.save(owner=request.user)
 
             return Response(
                 serializer.data,
@@ -45,12 +49,21 @@ class PropertyListCreateAPIView(APIView):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
-# Create your views here.
+
+
 class PropertyViewSet(viewsets.ModelViewSet):
 
-    queryset = Property.objects.all().order_by('-created_at')
+    queryset = Property.objects.select_related(
+        "owner"
+    ).all()
+
     serializer_class = PropertySerializer
 
-    # Development testing only.
-    # Restrict permissions before production.
-    permission_classes = [AllowAny]
+    permission_classes = [
+        IsAuthenticatedOrReadOnly,
+        IsOwnerOrAdminOrReadOnly,
+    ]
+
+    def perform_create(self, serializer):
+
+        serializer.save(owner=self.request.user)

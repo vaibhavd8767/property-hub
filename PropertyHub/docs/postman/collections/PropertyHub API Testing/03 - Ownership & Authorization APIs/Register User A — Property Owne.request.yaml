@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/auth/register/
+method: POST
+body:
+  type: json
+  content: "{ \"id\":1,\r
+
+    \  \"username\": \"shekhar\",\r
+
+    \  \"email\": \"shekharshelke@gmail.com\",\r
+
+    \  \"password\": \"Shekhar111\",\r
+
+    \  \"password2\": \"Shekhar111\"\r
+
+    }"
+order: 1000

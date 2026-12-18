@@ -180,3 +180,4 @@ class PropertyAPITest(APITestCase):
                 id=self.property.id
             ).exists()
         )
+

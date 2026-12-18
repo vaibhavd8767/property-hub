@@ -1,4 +1,3 @@
-
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -7,14 +6,12 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from .serializers import RegisterSerializer, LoginSerializer
 
 
-# User Registration API
 class RegisterAPIView(generics.CreateAPIView):
 
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
 
 
-# User Login API
 class LoginAPIView(APIView):
 
     permission_classes = [AllowAny]
@@ -45,7 +42,6 @@ class LoginAPIView(APIView):
         )
 
 
-# Authenticated User Profile API
 class UserProfileAPIView(APIView):
 
     permission_classes = [IsAuthenticated]

@@ -1,20 +1,29 @@
-
+# Django admin and URL configuration imports.
 from django.contrib import admin
 from django.urls import path, include
 
 
+# Main URL configuration for the entire PropertyHub backend.
 urlpatterns = [
-    path('admin/', admin.site.urls),
 
-    # Property APIs (existing)
+    # Django Admin Panel.
     path(
-        'api/properties/',
-        include('properties.urls')
+        "admin/",
+        admin.site.urls
     ),
 
-    # Authentication APIs (new)
+    # Property APIs.
+    # Actual routes are defined in properties/urls.py.
     path(
-        'api/auth/',
-        include('accounts.urls')
+        "api/properties/",
+        include("properties.urls")
     ),
+
+    # Authentication APIs.
+    # Actual routes are defined in accounts/urls.py.
+    path(
+        "api/auth/",
+        include("accounts.urls")
+    ),
+
 ]

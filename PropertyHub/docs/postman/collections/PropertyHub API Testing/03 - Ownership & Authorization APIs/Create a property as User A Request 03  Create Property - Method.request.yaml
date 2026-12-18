@@ -1,0 +1,35 @@
+$kind: http-request
+name: "Create a property as User A Request 03  Create Property - Method: POST"
+description: ""
+url: http://127.0.0.1:8000/api/properties/properties/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"Owner Test Flat\",\r
+
+    \    \"description\": \"A beautiful flat for ownership testing.\",\r
+
+    \    \"property_type\": \"FLAT\",\r
+
+    \    \"city\": \"Pune\",\r
+
+    \    \"address\": \"Baner, Pune\",\r
+
+    \    \"price\": \"5500000\",\r
+
+    \    \"bedrooms\": 2,\r
+
+    \    \"bathrooms\": 2,\r
+
+    \    \"area_sqft\": 1200,\r
+
+    \    \"is_available\": true\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1b5p}}"
+order: 3000
