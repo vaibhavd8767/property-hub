@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -16,9 +15,11 @@ import Properties from "./pages/Properties";
 import PropertyDetails from "./pages/PropertyDetails";
 import AddProperty from "./pages/AddProperty";
 import EditProperty from "./pages/EditProperty";
+import Enquiries from "./pages/Enquiries";
 
 // Components
 import ProtectedRoute from "./components/ProtectedRoute";
+
 function App() {
   return (
     <BrowserRouter>
@@ -64,6 +65,12 @@ function App() {
             <Route
               path="/properties/:id/edit"
               element={<EditProperty />}
+            />
+
+            {/* My Enquiries - NEW */}
+            <Route
+              path="/my-enquiries"
+              element={<Enquiries />}
             />
 
           </Route>

@@ -25,5 +25,10 @@ urlpatterns = [
         "api/auth/",
         include("accounts.urls")
     ),
+    #enquiries.urls
+    path(
+    "api/enquiries/",
+    include("enquiries.urls")
+    ),
 
 ]

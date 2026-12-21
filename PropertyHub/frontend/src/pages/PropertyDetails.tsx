@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getPropertyById } from "../services/api";
 import type { Property } from "../types/property";
+import EnquiryForm from "../components/EnquiryForm";
 
 const PropertyDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -79,13 +79,23 @@ const PropertyDetails = () => {
 
       <div className="max-w-6xl mx-auto">
 
-        {/* Back Button */}
-        <Link
-          to="/properties"
-          className="inline-block mb-6 text-blue-600 font-semibold hover:underline"
-        >
-          ← Back to Properties
-        </Link>
+        {/* Navigation Links */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <Link
+            to="/properties"
+            className="text-blue-600 font-semibold hover:underline"
+          >
+            ← Back to Properties
+          </Link>
+
+          {/* NEW: My Enquiries Link */}
+          <Link
+            to="/my-enquiries"
+            className="font-medium text-blue-600 hover:underline"
+          >
+            My Enquiries
+          </Link>
+        </div>
 
         {/* Heading */}
         <div className="mb-6">
@@ -141,7 +151,9 @@ const PropertyDetails = () => {
                   <p className="font-bold text-xl mt-2">
                     {property.bedrooms}
                   </p>
-                  <p className="text-gray-500 text-sm">Bedrooms</p>
+                  <p className="text-gray-500 text-sm">
+                    Bedrooms
+                  </p>
                 </div>
 
                 <div className="bg-gray-50 rounded-lg p-4">
@@ -149,7 +161,9 @@ const PropertyDetails = () => {
                   <p className="font-bold text-xl mt-2">
                     {property.bathrooms}
                   </p>
-                  <p className="text-gray-500 text-sm">Bathrooms</p>
+                  <p className="text-gray-500 text-sm">
+                    Bathrooms
+                  </p>
                 </div>
 
                 <div className="bg-gray-50 rounded-lg p-4">
@@ -157,7 +171,9 @@ const PropertyDetails = () => {
                   <p className="font-bold text-xl mt-2">
                     {property.area_sqft}
                   </p>
-                  <p className="text-gray-500 text-sm">Area (sq.ft.)</p>
+                  <p className="text-gray-500 text-sm">
+                    Area (sq.ft.)
+                  </p>
                 </div>
 
                 <div className="bg-gray-50 rounded-lg p-4">
@@ -165,10 +181,21 @@ const PropertyDetails = () => {
                   <p className="font-bold text-xl mt-2">
                     {property.property_type}
                   </p>
-                  <p className="text-gray-500 text-sm">Type</p>
+                  <p className="text-gray-500 text-sm">
+                    Type
+                  </p>
                 </div>
 
               </div>
+            </section>
+
+            {/* NEW: Enquiry Form */}
+            <section className="bg-white rounded-xl shadow-sm p-6">
+              <h2 className="text-2xl font-bold mb-4">
+                Send Enquiry
+              </h2>
+
+              <EnquiryForm propertyId={property.id} />
             </section>
 
             {/* Address */}
