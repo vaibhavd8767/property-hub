@@ -9,6 +9,7 @@ import {
   loginUser,
   getCurrentUser,
   logoutUser,
+  type User,
 } from "../services/authService";
 
 import { AuthContext } from "./AuthContext";
@@ -18,10 +19,7 @@ const AuthProvider = ({
 }: {
   children: ReactNode;
 }) => {
-  const [user, setUser] = useState<
-    Awaited<ReturnType<typeof getCurrentUser>> | null
-  >(null);
-
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -51,13 +49,15 @@ const AuthProvider = ({
   const login = async (
     username: string,
     password: string
-  ) => {
+  ): Promise<User> => {
     const response = await loginUser({
       username,
       password,
     });
 
     setUser(response.user);
+
+    return response.user;
   };
 
   const logout = () => {

@@ -10,6 +10,7 @@ export interface User {
   id: number;
   username: string;
   email: string;
+  is_staff: boolean;
 }
 
 export interface TokenResponse {
@@ -17,7 +18,6 @@ export interface TokenResponse {
   access: string;
   refresh: string;
 }
-
 
 export const loginUser = async (
   data: LoginData
@@ -36,13 +36,12 @@ export const loginUser = async (
   return response.data;
 };
 
-
 export const getCurrentUser = async (): Promise<User> => {
   const response = await api.get<User>("/auth/me/");
   return response.data;
 };
 
-export const logoutUser = () => {
+export const logoutUser = (): void => {
   localStorage.removeItem("access_token");
   localStorage.removeItem("refresh_token");
 };

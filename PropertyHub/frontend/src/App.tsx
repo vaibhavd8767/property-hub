@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -16,6 +17,7 @@ import PropertyDetails from "./pages/PropertyDetails";
 import AddProperty from "./pages/AddProperty";
 import EditProperty from "./pages/EditProperty";
 import Enquiries from "./pages/Enquiries";
+import AdminDashboard from "./pages/AdminDashboard";
 
 // Components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -25,18 +27,17 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-
-          {/* Default Route */}
+          {/* Default route */}
           <Route
             path="/"
             element={<Navigate to="/properties" replace />}
           />
 
-          {/* Public Routes */}
+          {/* Public routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
-          {/* Public Property Routes */}
+          {/* Public property routes */}
           <Route
             path="/properties"
             element={<Properties />}
@@ -47,40 +48,39 @@ function App() {
             element={<PropertyDetails />}
           />
 
-          {/* Protected Routes */}
+          {/* Routes requiring authentication */}
           <Route element={<ProtectedRoute />}>
-
             <Route
               path="/dashboard"
               element={<Dashboard />}
             />
 
-            {/* Add Property */}
             <Route
               path="/properties/new"
               element={<AddProperty />}
             />
 
-            {/* Edit Property */}
             <Route
               path="/properties/:id/edit"
               element={<EditProperty />}
             />
 
-            {/* My Enquiries - NEW */}
             <Route
               path="/my-enquiries"
               element={<Enquiries />}
             />
 
+            <Route
+              path="/admin"
+              element={<AdminDashboard />}
+            />
           </Route>
 
-          {/* Fallback Route */}
+          {/* Fallback route */}
           <Route
             path="*"
             element={<Navigate to="/properties" replace />}
           />
-
         </Routes>
       </AuthProvider>
     </BrowserRouter>

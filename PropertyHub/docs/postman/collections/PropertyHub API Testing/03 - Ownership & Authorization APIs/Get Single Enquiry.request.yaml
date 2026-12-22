@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/enquiries/1/
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_10on}}"
+order: 3000

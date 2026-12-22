@@ -1,3 +1,4 @@
+
 from django.contrib import admin
 from .models import Property
 
@@ -11,13 +12,17 @@ class PropertyAdmin(admin.ModelAdmin):
         "property_type",
         "city",
         "price",
+        "owner",
+        "verification_status",
         "is_available",
+        "created_at",
     )
 
     list_filter = (
         "property_type",
-        "city",
+        "verification_status",
         "is_available",
+        "city",
     )
 
     search_fields = (
@@ -25,3 +30,10 @@ class PropertyAdmin(admin.ModelAdmin):
         "city",
         "address",
     )
+
+    readonly_fields = (
+        "created_at",
+        "verified_at",
+    )
+
+    list_per_page = 20

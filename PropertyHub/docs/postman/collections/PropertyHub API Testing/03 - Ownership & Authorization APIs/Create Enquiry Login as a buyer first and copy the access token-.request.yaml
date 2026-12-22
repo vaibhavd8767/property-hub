@@ -1,0 +1,19 @@
+$kind: http-request
+name: Create Enquiry Login as a buyer first and copy the access token.
+description: ""
+url: http://127.0.0.1:8000/api/enquiries/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"property_id\": 4,\r
+
+    \    \"message\": \"Hello, I am interested in this flat. Please share more information about the property and its availability.\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0jma}}"
+order: 2000

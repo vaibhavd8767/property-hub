@@ -1,0 +1,13 @@
+$kind: http-request
+name: Security Testing Repeat the PATCH request using the buyer token.
+description: ""
+url: " http://127.0.0.1:8000/api/enquiries/"
+method: PATCH
+body:
+  type: json
+  content: "{\r\n    \"status\": \"REPLIED\"\r\n}"
+auth:
+  type: bearer
+  credentials:
+    token: ""
+order: 4000

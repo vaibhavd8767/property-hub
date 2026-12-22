@@ -9,7 +9,6 @@ const Login = () => {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -17,10 +16,8 @@ const Login = () => {
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
-
     setError("");
 
-    // Input validation
     if (!username.trim() || !password) {
       setError("Please enter username and password.");
       return;
@@ -29,11 +26,16 @@ const Login = () => {
     try {
       setLoading(true);
 
-      // Call Django Login API
-      await login(username.trim(), password);
+      const loggedInUser = await login(
+        username.trim(),
+        password
+      );
 
-      // Successful login
-      navigate("/dashboard", { replace: true });
+      // Redirect according to the user's admin status.
+      navigate(
+        loggedInUser.is_staff ? "/admin" : "/dashboard",
+        { replace: true }
+      );
 
     } catch (err: unknown) {
       console.error("LOGIN ERROR:", err);
@@ -68,20 +70,13 @@ const Login = () => {
 
   return (
     <div className="login-container">
-
       <div className="login-card">
-
         <h1>PropertyHub</h1>
-
         <h2>Welcome Back</h2>
-
         <p>Login to your PropertyHub account</p>
 
         <form onSubmit={handleSubmit}>
-
-          <label htmlFor="username">
-            Username
-          </label>
+          <label htmlFor="username">Username</label>
 
           <input
             id="username"
@@ -96,9 +91,7 @@ const Login = () => {
             required
           />
 
-          <label htmlFor="password">
-            Password
-          </label>
+          <label htmlFor="password">Password</label>
 
           <input
             id="password"
@@ -119,24 +112,16 @@ const Login = () => {
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={loading}
-          >
+          <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
-
         </form>
 
         <p>
           Don't have an account?{" "}
-          <Link to="/register">
-            Register
-          </Link>
+          <Link to="/register">Register</Link>
         </p>
-
       </div>
-
     </div>
   );
 };

@@ -1,0 +1,6 @@
+$kind: http-request
+name: "Anonymous request Remove the Bearer token and submit:"
+description: ""
+url: http://127.0.0.1:8000/api/enquiries/
+method: GET
+order: 5000
