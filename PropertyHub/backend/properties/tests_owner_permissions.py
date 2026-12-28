@@ -47,7 +47,8 @@ class PropertyOwnershipTests(APITestCase):
             bathrooms=2,
             area_sqft=900,
             is_available=True,
-            owner=self.owner
+            owner=self.owner,
+            verification_status="APPROVED"
         )
 
         self.detail_url = reverse(

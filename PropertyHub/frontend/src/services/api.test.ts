@@ -4,10 +4,12 @@ import MockAdapter from "axios-mock-adapter";
 
 import api, { getProperties } from "./api";
 
+// Mock the same Axios instance used by api.ts.
 const mock = new MockAdapter(api);
 
 describe("Property API Tests", () => {
   afterEach(() => {
+    // Clear previous mock handlers after every test.
     mock.reset();
   });
 
@@ -21,8 +23,8 @@ describe("Property API Tests", () => {
       },
     ];
 
-    // Match the actual frontend API request URL
-    mock.onGet("/properties/properties/").reply(200, sample);
+    // Match the corrected backend endpoint.
+    mock.onGet("/properties/").reply(200, sample);
 
     const result = await getProperties();
 
@@ -31,7 +33,7 @@ describe("Property API Tests", () => {
   });
 
   it("should handle empty property list", async () => {
-    mock.onGet("/properties/properties/").reply(200, []);
+    mock.onGet("/properties/").reply(200, []);
 
     const result = await getProperties();
 
@@ -39,7 +41,7 @@ describe("Property API Tests", () => {
   });
 
   it("should handle server error", async () => {
-    mock.onGet("/properties/properties/").reply(500);
+    mock.onGet("/properties/").reply(500);
 
     await expect(getProperties()).rejects.toThrow();
   });

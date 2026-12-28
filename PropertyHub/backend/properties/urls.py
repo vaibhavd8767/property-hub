@@ -3,7 +3,6 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from .views import (
-    PropertyListCreateAPIView,
     PropertyViewSet,
     AdminDashboardAPIView,
     PendingPropertyAPIView,
@@ -11,23 +10,22 @@ from .views import (
 )
 
 
+# Register the PropertyViewSet at the root of this API.
+# This creates:
+# GET/POST  /api/properties/
+# GET       /api/properties/1/
+# PATCH     /api/properties/1/
+# DELETE    /api/properties/1/
 router = DefaultRouter()
 
 router.register(
-    r"properties",
+    r"",
     PropertyViewSet,
     basename="property"
 )
 
 
 urlpatterns = [
-
-    # Existing property list/create endpoint.
-    path(
-        "",
-        PropertyListCreateAPIView.as_view(),
-        name="property-list-create"
-    ),
 
     # Admin dashboard statistics.
     path(
@@ -36,7 +34,7 @@ urlpatterns = [
         name="admin-dashboard"
     ),
 
-    # All pending properties.
+    # List properties waiting for admin verification.
     path(
         "admin/pending/",
         PendingPropertyAPIView.as_view(),
@@ -50,6 +48,10 @@ urlpatterns = [
         name="property-verification"
     ),
 
-    # Existing CRUD router.
-    path("", include(router.urls)),
+    # Main property CRUD routes.
+    # Keep this last so the specific admin routes above are matched first.
+    path(
+        "",
+        include(router.urls)
+    ),
 ]

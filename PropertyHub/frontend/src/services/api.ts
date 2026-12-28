@@ -4,6 +4,8 @@ import type {
   Property,
   PropertyInput,
 } from "../types/property";
+
+// Connect the frontend to the Django REST API.
 const api = axios.create({
   baseURL:
     import.meta.env.VITE_API_BASE_URL ||
@@ -14,16 +16,13 @@ const api = axios.create({
   },
 });
 
-// Attach access token to requests when available
-
+// Automatically attach the JWT access token to API requests.
 api.interceptors.request.use(
   (config) => {
-    let token: string | null = null;
-
-    // Access localStorage only in browser
-    if (typeof window !== "undefined") {
-      token = window.localStorage?.getItem("access_token") ?? null;
-    }
+    const token =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("access_token")
+        : null;
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -34,10 +33,10 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-
-// GET: All properties
+// GET: Fetch all properties.
+// Backend URL: /api/properties/
 export const getProperties = async (): Promise<Property[]> => {
-  const response = await api.get("/properties/properties/");
+  const response = await api.get("/properties/");
 
   if (Array.isArray(response.data)) {
     return response.data;
@@ -46,47 +45,42 @@ export const getProperties = async (): Promise<Property[]> => {
   return response.data.results ?? [];
 };
 
-// GET: Single property
+// GET: Fetch one property.
+// Backend URL: /api/properties/:id/
 export const getPropertyById = async (
   id: number
 ): Promise<Property> => {
-  const response = await api.get(
-    `/properties/properties/${id}/`
-  );
-
+  const response = await api.get(`/properties/${id}/`);
   return response.data;
 };
 
-// POST: Create property
+// POST: Create a property.
+// Backend assigns the logged-in user as owner.
 export const createProperty = async (
   data: PropertyInput
 ): Promise<Property> => {
-  const response = await api.post(
-    "/properties/properties/",
-    data
-  );
-
+  const response = await api.post("/properties/", data);
   return response.data;
 };
 
-// PATCH: Update property
+// PATCH: Update a property.
 export const updateProperty = async (
   id: number,
   data: Partial<PropertyInput>
 ): Promise<Property> => {
   const response = await api.patch(
-    `/properties/properties/${id}/`,
+    `/properties/${id}/`,
     data
   );
 
   return response.data;
 };
 
-// DELETE: Delete property
+// DELETE: Delete a property.
 export const deleteProperty = async (
   id: number
 ): Promise<void> => {
-  await api.delete(`/properties/properties/${id}/`);
+  await api.delete(`/properties/${id}/`);
 };
 
 export default api;
