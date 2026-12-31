@@ -22,15 +22,13 @@ User = get_user_model()
 def get_visible_properties(user):
     """
     Admin sees every property.
-
-    Logged-in users see approved properties
-    and their own pending/rejected properties.
-
+    Logged-in users see approved properties and their own.
     Anonymous users see approved properties only.
     """
 
     queryset = Property.objects.select_related(
-        "owner", "verified_by"
+        "owner",
+        "verified_by"
     )
 
     if user.is_authenticated and user.is_staff:
@@ -38,9 +36,8 @@ def get_visible_properties(user):
 
     if user.is_authenticated:
         return queryset.filter(
-            Q(
-                verification_status="APPROVED"
-            ) | Q(owner=user)
+            Q(verification_status="APPROVED") |
+            Q(owner=user)
         )
 
     return queryset.filter(
@@ -49,11 +46,11 @@ def get_visible_properties(user):
 
 
 class PropertyListCreateAPIView(APIView):
+    """Public property listing and authenticated creation."""
 
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get(self, request):
-
         properties = get_visible_properties(request.user)
 
         serializer = PropertySerializer(
@@ -64,15 +61,12 @@ class PropertyListCreateAPIView(APIView):
         return Response(serializer.data)
 
     def post(self, request):
-
         serializer = PropertySerializer(
             data=request.data
         )
 
         serializer.is_valid(raise_exception=True)
 
-        # Logged-in user becomes the property owner.
-        # New property remains pending for verification.
         serializer.save(
             owner=request.user,
             verification_status="PENDING"
@@ -85,6 +79,7 @@ class PropertyListCreateAPIView(APIView):
 
 
 class PropertyViewSet(viewsets.ModelViewSet):
+    """Owner-based property CRUD."""
 
     serializer_class = PropertySerializer
 
@@ -104,49 +99,99 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
 
 class AdminDashboardAPIView(APIView):
-    """
-    Provides property and user statistics.
-    Only staff administrators can access this API.
-    """
+    """Return actual database statistics for administrators."""
 
     permission_classes = [IsAdminUser]
 
     def get(self, request):
 
-        total_properties = Property.objects.count()
-
-        pending = Property.objects.filter(
-            verification_status="PENDING"
-        ).count()
-
-        approved = Property.objects.filter(
-            verification_status="APPROVED"
-        ).count()
-
-        rejected = Property.objects.filter(
-            verification_status="REJECTED"
-        ).count()
-
-        available = Property.objects.filter(
-            is_available=True
-        ).count()
-
-        total_users = User.objects.count()
-
         return Response({
-            "total_properties": total_properties,
-            "pending_properties": pending,
-            "approved_properties": approved,
-            "rejected_properties": rejected,
-            "available_properties": available,
-            "total_users": total_users,
+            "total_properties": Property.objects.count(),
+
+            "pending_properties": Property.objects.filter(
+                verification_status="PENDING"
+            ).count(),
+
+            "approved_properties": Property.objects.filter(
+                verification_status="APPROVED"
+            ).count(),
+
+            "rejected_properties": Property.objects.filter(
+                verification_status="REJECTED"
+            ).count(),
+
+            "available_properties": Property.objects.filter(
+                is_available=True
+            ).count(),
+
+            "total_users": User.objects.count(),
+
+            "active_users": User.objects.filter(
+                is_active=True
+            ).count(),
+
+            "inactive_users": User.objects.filter(
+                is_active=False
+            ).count(),
         })
 
 
+class AdminPropertyListAPIView(APIView):
+    """Admin can list, search and filter every property."""
+
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+
+        properties = Property.objects.select_related(
+            "owner",
+            "verified_by"
+        ).all().order_by("-created_at")
+
+        search = request.query_params.get(
+            "search", ""
+        ).strip()
+
+        if search:
+            properties = properties.filter(
+                Q(title__icontains=search) |
+                Q(city__icontains=search) |
+                Q(address__icontains=search) |
+                Q(owner__username__icontains=search)
+            )
+
+        property_status = request.query_params.get(
+            "status", ""
+        ).upper().strip()
+
+        if property_status:
+
+            allowed_statuses = [
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+            ]
+
+            if property_status not in allowed_statuses:
+                return Response(
+                    {"error": "Invalid property verification status."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            properties = properties.filter(
+                verification_status=property_status
+            )
+
+        serializer = PropertySerializer(
+            properties,
+            many=True
+        )
+
+        return Response(serializer.data)
+
+
 class PendingPropertyAPIView(APIView):
-    """
-    Returns all properties waiting for admin verification.
-    """
+    """Return all properties waiting for verification."""
 
     permission_classes = [IsAdminUser]
 
@@ -154,7 +199,9 @@ class PendingPropertyAPIView(APIView):
 
         properties = Property.objects.filter(
             verification_status="PENDING"
-        ).select_related("owner")
+        ).select_related(
+            "owner"
+        ).order_by("-created_at")
 
         serializer = PropertySerializer(
             properties,
@@ -165,9 +212,7 @@ class PendingPropertyAPIView(APIView):
 
 
 class PropertyVerificationAPIView(APIView):
-    """
-    Admin can approve or reject a property.
-    """
+    """Approve or reject an individual property."""
 
     permission_classes = [IsAdminUser]
 
@@ -184,19 +229,9 @@ class PropertyVerificationAPIView(APIView):
 
         new_status = request.data.get("status")
 
-        allowed_statuses = [
-            "APPROVED",
-            "REJECTED",
-        ]
-
-        if new_status not in allowed_statuses:
+        if new_status not in ["APPROVED", "REJECTED"]:
             return Response(
-                {
-                    "error": (
-                        "Status must be APPROVED "
-                        "or REJECTED."
-                    )
-                },
+                {"error": "Status must be APPROVED or REJECTED."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -210,7 +245,6 @@ class PropertyVerificationAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Save verification details.
         property_obj.verification_status = new_status
         property_obj.verification_note = note
         property_obj.verified_by = request.user
@@ -231,3 +265,26 @@ class PropertyVerificationAPIView(APIView):
             "message": f"Property {new_status.lower()} successfully.",
             "property": serializer.data,
         }, status=status.HTTP_200_OK)
+
+
+class AdminPropertyDeleteAPIView(APIView):
+    """Only administrators can delete properties."""
+
+    permission_classes = [IsAdminUser]
+
+    def delete(self, request, pk):
+
+        try:
+            property_obj = Property.objects.get(pk=pk)
+
+        except Property.DoesNotExist:
+            return Response(
+                {"error": "Property not found."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        property_obj.delete()
+
+        return Response(
+            status=status.HTTP_204_NO_CONTENT
+        )
